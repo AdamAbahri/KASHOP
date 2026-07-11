@@ -56,6 +56,19 @@ namespace KASHOP.PL.Controllers
                 return NotFound(_localizer["NotFound"].Value);
             }
         }
+        [HttpPut("{id}")]
+        public async Task<IActionResult> UpdateCategory(int id, CategoryRequest request)
+        {
+            var result = await _categoryService.UpdateCategoryAsync(id, request);
+            if (result)
+            {
+                return Ok(_localizer["Success"].Value);
+            }
+            else
+            {
+                return NotFound(_localizer["NotFound"].Value);
+            }
+        }
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteCategory(int id)
         {

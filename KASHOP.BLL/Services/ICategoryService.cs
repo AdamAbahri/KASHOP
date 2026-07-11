@@ -15,6 +15,7 @@ namespace KASHOP.BLL.Services
         Task<List<CategoryResponse>> GetAllCategoriesAsync();
         Task<bool> CreateCategoryAsync(CategoryRequest categoryRequest);
         Task<CategoryResponse> GetCategoryAsync(Expression<Func<Category, bool>> filter);
+        Task<bool> UpdateCategoryAsync(int id, CategoryRequest categoryRequest);
         Task<bool> DeleteCategoryAsync(int id);
     }
 }

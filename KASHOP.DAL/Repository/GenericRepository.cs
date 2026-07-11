@@ -37,21 +37,33 @@ namespace KASHOP.DAL.Repository
             }
             return await query.ToListAsync();
         }
-        public async Task<T> GetOne(Expression<Func<T, bool>> filter, string[]? includes = null) {
+        public async Task<T> GetOneAsync(Expression<Func<T, bool>> filter, string[]? includes = null)
+        {
             IQueryable<T> query = _context.Set<T>();
-            if(includes != null)
+            if (includes != null)
             {
                 foreach (var include in includes)
                 {
                     query = query.Include(include);
                 }
             }
-            return query.FirstOrDefault(filter);
+            return await query.FirstOrDefaultAsync(filter);
         }
-        public async Task<bool> Delete(T entity) {            
+
+        public async Task<T> UpdateAsync(T entity)
+        {
+            _context.Update(entity);
+            await _context.SaveChangesAsync();
+            return entity;
+        }
+
+
+        public async Task<bool> DeleteAsync(T entity)
+        {
             _context.Remove(entity);
             var affected = await _context.SaveChangesAsync();
             return affected > 0;
         }
-    }
+
+    }   
 }

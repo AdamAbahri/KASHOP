@@ -39,15 +39,51 @@ namespace KASHOP.BLL.Services
             return categoryResponses;
         }
         public async Task<CategoryResponse> GetCategoryAsync(Expression<Func<Category, bool>> filter) { 
-        var category = await _categoryRepository.GetOne(filter, new string[] { nameof(Category.CategoryTranslations) });
+        var category = await _categoryRepository.GetOneAsync(filter, new string[] { nameof(Category.CategoryTranslations) });
         return category.Adapt<CategoryResponse>();
         }
+
+        public async Task<bool> UpdateCategoryAsync(int id,CategoryRequest request)
+        {
+            var category = await _categoryRepository.GetOneAsync(c => c.Id == id, new string[] { nameof(Category.CategoryTranslations) });
+
+            if (category == null)
+                return false;
+
+            foreach (var requestTranslation in request.CategoryTranslations)
+            {
+                var translation = category.CategoryTranslations
+                    .FirstOrDefault(t =>
+                        t.Language == requestTranslation.Language);
+
+                if (translation != null)
+                {
+                    translation.Name = requestTranslation.Name;
+                }
+                else
+                {
+                    category.CategoryTranslations.Add(
+                        new CategoryTranslation
+                        {
+                            Name = requestTranslation.Name,
+                            Language = requestTranslation.Language
+                        });
+                }
+            }
+
+            await _categoryRepository.UpdateAsync(category);
+
+            return true;
+        }
+
         public async Task<bool> DeleteCategoryAsync(int id)
         {
-            var entity = await _categoryRepository.GetOne(c => c.Id == id);
+            var entity = await _categoryRepository.GetOneAsync(c => c.Id == id);
             if (entity == null)
                 return false;
-            return await _categoryRepository.Delete(entity);
+            return await _categoryRepository.DeleteAsync(entity);
         }
+
+        
     }
 }
