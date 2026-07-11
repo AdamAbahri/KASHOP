@@ -11,26 +11,10 @@ using Microsoft.IdentityModel.Tokens;
 
 namespace KASHOP.DAL.Repository
 {
-    public class CategoryRepository : ICategoryRepository
+    public class CategoryRepository : GenericRepository<Category>, ICategoryRepository
     {
-        private readonly ApplicationDbContext _context;
-        public CategoryRepository(ApplicationDbContext context)
+        public CategoryRepository(ApplicationDbContext context) : base(context)
         {
-            _context = context;
-        }
-
-        public async Task<bool> CreateCategoryAsync(Category category)
-        {            
-            await _context.Categories.AddAsync(category);
-            await _context.SaveChangesAsync();
-            return true;
-            
-        }
-
-        public async Task<List<Category>> GetAllCategoriesAsync()
-        {
-            var categories = await _context.Categories.Include(c => c.CategoryTranslations).ToListAsync();
-            return categories;
         }
     }
 }

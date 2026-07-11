@@ -27,13 +27,13 @@ namespace KASHOP.PL.Controllers
         [HttpGet("")]
         public async Task<IActionResult> Index()
         {   
-            var categories = await _categoryService.GetAllCategories();
+            var categories = await _categoryService.GetAllCategoriesAsync();
             return Ok(new {_localizer["Success"].Value, categories });
         }
 
         [HttpPost("")]
         public async Task<IActionResult> Create(CategoryRequest request) {         
-            var result = await _categoryService.CreateCategory(request);
+            var result = await _categoryService.CreateCategoryAsync(request);
             if (result)
             {
                 return Ok(_localizer["Success"].Value);
@@ -42,6 +42,32 @@ namespace KASHOP.PL.Controllers
             {
                 return BadRequest(_localizer["Error"].Value);
             }
-        } 
+        }
+        [HttpGet("{id}")]
+        public async Task<IActionResult> GetCategory(int id)
+        {
+            var category = await _categoryService.GetCategoryAsync(c => c.Id == id);
+            if (category != null)
+            {
+                return Ok(new { _localizer["Success"].Value, category });
+            }
+            else
+            {
+                return NotFound(_localizer["NotFound"].Value);
+            }
+        }
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeleteCategory(int id)
+        {
+            var result = await _categoryService.DeleteCategoryAsync(id);
+            if (result)
+            {
+                return Ok(_localizer["Success"].Value);
+            }
+            else
+            {
+                return NotFound(_localizer["NotFound"].Value);
+            }
+        }
     }
 }
