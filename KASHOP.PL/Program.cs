@@ -5,12 +5,17 @@ using System.Globalization;
 using Microsoft.AspNetCore.Localization;
 using KASHOP.DAL.Repository;
 using KASHOP.BLL.Services;
+using KASHOP.DAL.Models;
+using Microsoft.AspNetCore.Identity;
+using KASHOP.PL.Utils;
+using System.Threading.Tasks;
+using KASHOP.BLL.Common;
 
 namespace KASHOP.PL
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
@@ -38,9 +43,18 @@ namespace KASHOP.PL
                 options.RequestCultureProviders.Add(new AcceptLanguageHeaderRequestCultureProvider());
                 
             });
+            builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options => {
+                options.User.RequireUniqueEmail = true;
 
+            })
+                .AddEntityFrameworkStores<ApplicationDbContext>()
+                .AddDefaultTokenProviders();
+
+            builder.Services.AddScoped<IAuthenticationUserService, AuthenticationUserService>();
             builder.Services.AddScoped<ICategoryRepository, CategoryRepository>(); 
             builder.Services.AddScoped<ICategoryService, CategoryService>();
+            builder.Services.AddScoped<ISeedData, RoleSeedData>();
+            builder.Services.AddTransient<IEmailSender, EmailSender>();
 
             var app = builder.Build();
             var localizationOptions = app.Services
@@ -58,8 +72,17 @@ namespace KASHOP.PL
 
             app.UseAuthorization();
 
+            using (var scope = app.Services.CreateScope())
+            {
+                var services = scope.ServiceProvider;
+                var seeders = services.GetServices<ISeedData>();
+                foreach (var seeder in seeders)
+                {
+                    await seeder.DataSeed(); 
+                }
+            }
 
-            app.MapControllers();
+                app.MapControllers();
 
             app.Run();
         }
